@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "vercel dev",
     "dev:vite": "vite",
+    "dev:local": "node scripts/dev-local.mjs",
     "build": "vite build",
     "preview": "vite preview"
   },

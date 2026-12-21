@@ -126,6 +126,7 @@ function AppInner() {
           <button className="nav-link" onClick={() => goToId('inicio')}>Inicio</button>
           <button className="nav-link" onClick={() => goToId('coleccion')}>Colección</button>
           <button className="nav-link" onClick={() => goToId('productos')}>Productos</button>
+          <button className="nav-link" onClick={() => goToId('curado')}>Curar tu mate</button>
           <button className="nav-link" onClick={openContact}>Contacto</button>
         </nav>
       </header>

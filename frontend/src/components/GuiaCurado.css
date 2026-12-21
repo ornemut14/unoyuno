@@ -1,0 +1,83 @@
+/* Guía de curado: encabezado centrado y dos tarjetas con pasos en línea de tiempo.
+   #F8F5EF · #E8DED0 · #C9B9AA · #504E2F · #927C4C · #69462E · #3B3028 */
+.curado{position:relative;overflow:hidden;background:#F8F5EF;padding:108px 0 116px;scroll-margin-top:60px;}
+.curado-inner{max-width:1220px;margin:0 auto;padding:0 40px;}
+
+.curado-head{position:relative;max-width:720px;margin:0 auto 64px;text-align:center;}
+.curado-eyebrow{
+  display:inline-block;margin-bottom:18px;color:#69462E;
+  font-size:11px;font-weight:700;letter-spacing:.3em;text-indent:.3em;text-transform:uppercase;
+}
+.curado-title{
+  margin:0;color:#3B3028;font-weight:500;
+  font-size:clamp(34px, 4.8vw, 60px);line-height:1.06;letter-spacing:-.01em;text-wrap:balance;
+}
+.curado-title em{font-style:italic;font-weight:400;color:#69462E;}
+.curado-ornament{display:flex;align-items:center;justify-content:center;gap:14px;margin:26px 0 22px;color:#927C4C;}
+.curado-ornament span{width:72px;height:1px;background:linear-gradient(90deg, rgba(146,124,76,0), rgba(146,124,76,.6));}
+.curado-ornament span:last-child{transform:scaleX(-1);}
+.curado-ornament svg{width:22px;height:22px;flex:none;}
+.curado-sub{max-width:520px;margin:0 auto;color:rgba(59,48,40,.78);font-size:16.5px;line-height:1.7;text-wrap:pretty;}
+
+.curado-decor{position:absolute;top:50%;width:116px;line-height:0;opacity:.5;pointer-events:none;}
+.curado-decor svg{display:block;width:100%;height:auto;}
+.curado-decor--left{left:-170px;transform:translateY(-50%) rotate(10deg) scaleX(-1);}
+.curado-decor--right{right:-170px;transform:translateY(-50%) rotate(8deg);}
+
+.curado-grid{display:grid;grid-template-columns:repeat(2, minmax(0,1fr));gap:40px;}
+.curado-card{
+  display:flex;flex-direction:column;overflow:hidden;
+  background:#FFFDF9;border:1px solid rgba(201,185,170,.5);border-radius:28px;
+  box-shadow:0 24px 48px -36px rgba(59,48,40,.35);
+}
+.curado-foto{margin:12px 12px 0;aspect-ratio:16/10;overflow:hidden;border-radius:18px;background:#E8DED0;}
+.curado-foto img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 52%;}
+.curado-body{padding:36px 44px 48px;}
+.curado-nombre{margin:0;color:#3B3028;font-size:clamp(27px, 2.7vw, 36px);line-height:1.12;}
+.curado-desc{margin:12px 0 0;color:rgba(59,48,40,.78);font-size:15.5px;line-height:1.7;}
+
+.curado-pasos{list-style:none;margin:32px 0 0;padding:32px 0 0;border-top:1px solid #E8DED0;}
+.curado-paso{position:relative;display:grid;grid-template-columns:38px minmax(0,1fr);gap:20px;padding-bottom:32px;}
+.curado-paso:last-child{padding-bottom:0;}
+/* Línea que une cada número con el siguiente */
+.curado-paso:not(:last-child)::before{
+  content:'';position:absolute;left:18.5px;top:46px;bottom:8px;width:1px;background:#C9B9AA;
+}
+.curado-num{
+  display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;
+  background:#504E2F;color:#F8F5EF;font-family:var(--serif);font-size:16px;line-height:1;
+}
+.curado-paso-copy{padding-top:5px;}
+.curado-paso-copy p{margin:0;color:#3B3028;font-size:16px;line-height:1.72;white-space:pre-line;}
+.curado-tiempo{
+  display:inline-flex;align-items:center;gap:7px;margin-top:12px;padding:6px 14px 6px 10px;
+  border-radius:999px;background:#E8DED0;color:#69462E;font-size:13px;font-weight:700;line-height:1.4;
+}
+.curado-tiempo svg{width:15px;height:15px;flex:none;}
+
+@media (max-width:1180px){.curado-decor{display:none;}}
+@media (max-width:1024px){
+  .curado{padding:84px 0 90px;}
+  .curado-inner{padding:0 24px;}
+  .curado-grid{gap:24px;}
+  .curado-body{padding:30px 28px 38px;}
+}
+@media (max-width:860px){
+  .curado-grid{grid-template-columns:minmax(0,1fr);gap:28px;max-width:640px;margin:0 auto;}
+}
+@media (max-width:640px){
+  .curado{padding:64px 0 68px;scroll-margin-top:72px;}
+  .curado-inner{padding:0 16px;}
+  .curado-head{margin-bottom:38px;}
+  .curado-eyebrow{font-size:10px;letter-spacing:.22em;text-indent:.22em;margin-bottom:14px;}
+  .curado-ornament{margin:20px 0 16px;}
+  .curado-sub{font-size:15.5px;}
+  .curado-card{border-radius:22px;}
+  .curado-foto{margin:8px 8px 0;border-radius:15px;aspect-ratio:4/3;}
+  .curado-body{padding:26px 20px 32px;}
+  .curado-pasos{margin-top:26px;padding-top:26px;}
+  .curado-paso{grid-template-columns:34px minmax(0,1fr);gap:14px;padding-bottom:28px;}
+  .curado-paso:not(:last-child)::before{left:16.5px;top:42px;}
+  .curado-num{width:34px;height:34px;font-size:15px;}
+  .curado-paso-copy{padding-top:3px;}
+}

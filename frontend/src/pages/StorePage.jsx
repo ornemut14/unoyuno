@@ -7,6 +7,7 @@ import CartPanel from '../components/CartPanel';
 import CategoryModal from '../components/CategoryModal';
 import ProductDetail from '../components/ProductDetail';
 import Hero from '../components/Hero';
+import GuiaCurado from '../components/GuiaCurado';
 import { useAuth } from '../context/AuthContext';
 import CartIcon from '../icons/cart.svg?react';
 import LeafSprig from '../components/BotanicalSprig';
@@ -219,24 +220,6 @@ export default function StorePage({ onContact, homeSignal }) {
   function selectMaterial(name) {
     setOnlyNew(false);
     setActiveMaterial(name);
-  }
-
-  // Texto de contexto debajo del encabezado: cuántas piezas y con qué filtros.
-  function catalogCountLabel() {
-    if (loading) return 'Cargando piezas…';
-    const one = visible.length === 1;
-    const count = one ? '1 pieza' : `${visible.length} piezas`;
-    if (onlyNew) {
-      if (visible.length === 0) return 'Sin piezas nuevas por ahora';
-      return one ? '1 pieza nueva' : `${visible.length} piezas nuevas`;
-    }
-    const scope = [
-      active === 'Todas' ? null : active,
-      activeMaterial !== 'Todos' ? activeMaterial : null,
-    ].filter(Boolean).join(' · ');
-    if (visible.length === 0) return scope ? `Sin piezas en ${scope}` : 'Sin piezas para mostrar';
-    if (scope) return `${count} en ${scope}`;
-    return `${count} ${one ? 'disponible' : 'disponibles'}`;
   }
 
   function renderFilters() {
@@ -509,11 +492,6 @@ export default function StorePage({ onContact, homeSignal }) {
               <h2 className="catalog-title">
                 Catálogo <em>completo</em>
               </h2>
-              <p className="catalog-sub">
-                {products.length === 1
-                  ? '1 producto en total'
-                  : `${products.length} productos en total`}
-              </p>
             </div>
             {renderFilters()}
             {renderResults()}
@@ -559,7 +537,6 @@ export default function StorePage({ onContact, homeSignal }) {
               {renderFilters()}
 
               <div className="catalog-bar">
-                <p className="catalog-count">{catalogCountLabel()}</p>
                 <button className="link-arrow" onClick={openCatalog}>Ver todos →</button>
               </div>
 
@@ -614,6 +591,8 @@ export default function StorePage({ onContact, homeSignal }) {
               </div>
             </div>
           </section>
+
+          <GuiaCurado />
 
           <section className="newsletter">
             <div className="newsletter-decor newsletter-decor--left" aria-hidden="true">

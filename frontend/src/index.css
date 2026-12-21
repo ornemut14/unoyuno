@@ -139,7 +139,7 @@ header:not(.site-header) h1 span{color:var(--gold);}
 .nav-link{
   background:none;border:none;color:var(--muted);
   font-size:11.5px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;
-  cursor:pointer;padding:6px 2px;position:relative;transition:color .25s;
+  cursor:pointer;padding:6px 2px;position:relative;transition:color .25s;white-space:nowrap;
 }
 .nav-link::after{
   content:'';position:absolute;left:0;right:100%;bottom:0;height:1px;
@@ -431,12 +431,8 @@ main{padding:56px 40px 32px;max-width:1280px;margin:0 auto;}
 
 /* Barra de resultados: contexto + enlace al catalogo completo */
 .catalog-bar{
-  display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;
+  display:flex;align-items:center;justify-content:flex-end;gap:12px 24px;flex-wrap:wrap;
   margin:0 0 28px;padding-top:18px;border-top:1px solid rgba(201,185,170,.55);
-}
-.catalog-count{
-  margin:0;font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;
-  color:#927C4C;line-height:1.6;
 }
 .catalog-bar .link-arrow{
   color:#504E2F;border-bottom:1px solid rgba(146,124,76,.75);
@@ -960,7 +956,6 @@ th{color:var(--muted);font-weight:600;font-size:11px;text-transform:uppercase;le
   .mat-pills{gap:6px;}
   .filter-clear{padding:8px 14px;font-size:10px;letter-spacing:.12em;}
   .catalog-bar{flex-direction:column;align-items:center;gap:10px;text-align:center;padding-top:16px;margin-bottom:20px;}
-  .catalog-count{font-size:10px;letter-spacing:.13em;}
   .catalog-bar .link-arrow{font-size:10.5px;letter-spacing:.2em;}
   .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px;}
   .card{border-radius:16px;padding:6px 6px 10px;}
@@ -1017,7 +1012,7 @@ th{color:var(--muted);font-weight:600;font-size:11px;text-transform:uppercase;le
   }
   .newsletter-btn svg{width:14px;height:14px;}
   .site-nav{display:none;}
-  .site-nav.mobile-open{display:flex;}
+  .site-nav.mobile-open{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 24px;}
   .mobile-nav-row{display:flex!important;}
   /* Header legible: nada mini, todo proporcionado */
   .site-header-inner{grid-template-columns:auto minmax(0,1fr) auto;padding:14px 16px;gap:10px;}
