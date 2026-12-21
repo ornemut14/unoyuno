@@ -504,14 +504,7 @@ export default function StorePage({ onContact, homeSignal }) {
           <main id="productos" className="catalog">
             <div className="catalog-inner">
               <div className="catalog-head">
-                <div className="catalog-decor catalog-decor--left" aria-hidden="true">
-                  <LeafSprig />
-                </div>
-                <div className="catalog-decor catalog-decor--right" aria-hidden="true">
-                  <LeafSprig />
-                </div>
                 <CatalogOrnament />
-                <span className="catalog-eyebrow">{onlyNew ? 'Novedades' : 'Catálogo'}</span>
                 <h2 className="catalog-title">
                   {onlyNew ? (
                     <>Recién <em>llegados</em></>

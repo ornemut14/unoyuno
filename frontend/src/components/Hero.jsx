@@ -1,4 +1,5 @@
-import heroImg from '../assets/hero.jpg';
+import heroPoster from '../assets/hero.jpg';
+import heroVideo from '../assets/hero-mate.mp4';
 
 export default function Hero({ onVerProductos, onVerNovedades }) {
   return (
@@ -24,10 +25,28 @@ export default function Hero({ onVerProductos, onVerNovedades }) {
 
       <div className="hero-visual">
         <div className="hero-card">
-          <img
-            className="hero-img"
-            src={heroImg}
-            alt="Uno y Uno — mate imperial de alpaca en mano y logo de la marca frente al lago"
+          <video
+            className="hero-video-bg"
+            src={heroVideo}
+            poster={heroPoster}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            aria-hidden="true"
+            tabIndex={-1}
+          />
+          <video
+            className="hero-img hero-video-main"
+            src={heroVideo}
+            poster={heroPoster}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            aria-label="Mate con agua caliente, ritual de cebar"
           />
         </div>
       </div>
