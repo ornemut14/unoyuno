@@ -1,0 +1,18 @@
+# Dependencias
+node_modules/
+
+# Build de producción
+frontend/dist/
+
+# Credenciales y secretos (NO subir)
+frontend/.env
+
+# Sistema / editor
+.DS_Store
+Thumbs.db
+*.log
+.idea/
+.vscode/
+
+.vercel
+.env*
