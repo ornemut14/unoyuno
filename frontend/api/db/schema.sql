@@ -9,7 +9,9 @@ CREATE TABLE IF NOT EXISTS categories (
 
 CREATE TABLE IF NOT EXISTS materials (
   id SERIAL PRIMARY KEY,
-  name VARCHAR(80) NOT NULL UNIQUE
+  name VARCHAR(80) NOT NULL,
+  category_id INT NOT NULL REFERENCES categories(id) ON DELETE CASCADE,
+  UNIQUE (category_id, name)
 );
 
 CREATE TABLE IF NOT EXISTS products (
@@ -37,6 +39,7 @@ CREATE TABLE IF NOT EXISTS store_config (
 
 CREATE INDEX IF NOT EXISTS products_category_id_idx ON products (category_id);
 CREATE INDEX IF NOT EXISTS products_material_id_idx ON products (material_id);
+CREATE INDEX IF NOT EXISTS materials_category_id_idx ON materials (category_id);
 
 -- Categorías base: la tienda arranca con Mates y Yerbas.
 -- Las demás categorías se van agregando desde el panel de admin.
@@ -44,11 +47,15 @@ INSERT INTO categories (name) VALUES
   ('Mates'), ('Yerbas')
 ON CONFLICT (name) DO NOTHING;
 
--- Materiales base (pueden renombrarse o borrarse desde el panel).
-INSERT INTO materials (name) VALUES
+-- Materiales base por categoría (pueden renombrarse o borrarse desde el panel).
+INSERT INTO materials (name, category_id)
+SELECT v.name, c.id
+FROM (VALUES
   ('Calabaza'), ('Madera'), ('Acero inoxidable'), ('Alpaca'),
   ('Cuero'), ('Cerámica'), ('Lona')
-ON CONFLICT (name) DO NOTHING;
+) AS v(name)
+JOIN categories c ON c.name = 'Mates'
+ON CONFLICT (category_id, name) DO NOTHING;
 
 INSERT INTO store_config (id, whatsapp_number) VALUES (1, NULL)
 ON CONFLICT (id) DO NOTHING;

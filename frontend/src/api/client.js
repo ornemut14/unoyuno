@@ -63,11 +63,11 @@ export const api = {
     request(`/api/categories?id=${id}`, { method: 'PUT', body: JSON.stringify({ name }) }),
   deleteCategory: (id) => request(`/api/categories?id=${id}`, { method: 'DELETE' }),
 
-  getMaterials: () => request('/api/materials'),
-  createMaterial: (name) =>
-    request('/api/materials', { method: 'POST', body: JSON.stringify({ name }) }),
-  updateMaterial: (id, name) =>
-    request(`/api/materials?id=${id}`, { method: 'PUT', body: JSON.stringify({ name }) }),
+  getMaterials: (categoryId) => request(categoryId ? `/api/materials?categoryId=${categoryId}` : '/api/materials'),
+  createMaterial: (payload) =>
+    request('/api/materials', { method: 'POST', body: JSON.stringify(typeof payload === 'string' ? { name: payload } : payload) }),
+  updateMaterial: (id, payload) =>
+    request(`/api/materials?id=${id}`, { method: 'PUT', body: JSON.stringify(typeof payload === 'string' ? { name: payload } : payload) }),
   deleteMaterial: (id) => request(`/api/materials?id=${id}`, { method: 'DELETE' }),
 
   getProducts: () => request('/api/products'),

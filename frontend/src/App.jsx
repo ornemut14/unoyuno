@@ -75,11 +75,18 @@ function AppInner() {
             >
               {menuOpen ? '✕' : '☰'}
             </button>
+            <h1 className="brand-logo" onClick={() => goToId('inicio')} title="Uno y Uno — Mates &amp; accesorios">
+              <img src={logoImg} alt="Uno y Uno — Mates & accesorios" />
+            </h1>
           </div>
 
-          <h1 className="brand-logo" onClick={() => goToId('inicio')} title="Uno y Uno — Mates &amp; accesorios">
-            <img src={logoImg} alt="Uno y Uno — Mates & accesorios" />
-          </h1>
+          <nav className={`site-nav${menuOpen ? ' mobile-open' : ''}`}>
+            <button className="nav-link" onClick={() => goToId('inicio')}>Inicio</button>
+            <button className="nav-link" onClick={() => goToId('coleccion')}>Colección</button>
+            <button className="nav-link" onClick={() => goToId('productos')}>Productos</button>
+            <button className="nav-link" onClick={() => goToId('curado')}>Curar tu mate</button>
+            <button className="nav-link" onClick={openContact}>Contacto</button>
+          </nav>
 
           <div className="site-header-right">
             {isAdmin ? (
@@ -121,14 +128,6 @@ function AppInner() {
             )}
           </div>
         </div>
-
-        <nav className={`site-nav${menuOpen ? ' mobile-open' : ''}`}>
-          <button className="nav-link" onClick={() => goToId('inicio')}>Inicio</button>
-          <button className="nav-link" onClick={() => goToId('coleccion')}>Colección</button>
-          <button className="nav-link" onClick={() => goToId('productos')}>Productos</button>
-          <button className="nav-link" onClick={() => goToId('curado')}>Curar tu mate</button>
-          <button className="nav-link" onClick={openContact}>Contacto</button>
-        </nav>
       </header>
 
       {view === 'admin' && isAdmin ? <AdminPage onViewStore={() => setView('store')} /> : <StorePage onContact={openContact} homeSignal={storeHomeSignal} />}

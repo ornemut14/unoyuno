@@ -13,14 +13,14 @@ INSERT INTO "categories" ("id", "name") VALUES
   (1, 'Mates'),
   (2, 'Yerbas') ON CONFLICT DO NOTHING;
 
-INSERT INTO "materials" ("id", "name") VALUES
-  (1, 'Calabaza'),
-  (2, 'Madera'),
-  (3, 'Acero inoxidable'),
-  (4, 'Alpaca'),
-  (5, 'Cuero'),
-  (6, 'Cerámica'),
-  (7, 'Lona') ON CONFLICT DO NOTHING;
+INSERT INTO "materials" ("id", "name", "category_id") VALUES
+  (1, 'Calabaza', 1),
+  (2, 'Madera', 1),
+  (3, 'Acero inoxidable', 1),
+  (4, 'Alpaca', 1),
+  (5, 'Cuero', 1),
+  (6, 'Cerámica', 1),
+  (7, 'Lona', 1) ON CONFLICT DO NOTHING;
 
 INSERT INTO "products" ("id", "name", "price", "stock", "icon", "image_url", "category_id", "material_id", "created_at") VALUES
   (1,  'Mate de calabaza con virola de alpaca',                              '28900.00',  6, '🧉', '/productos/mate-calabaza-alpaca.svg',       1, 1, '2026-11-02 10:00:00-03'),

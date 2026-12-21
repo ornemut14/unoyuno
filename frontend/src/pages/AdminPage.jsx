@@ -43,6 +43,7 @@ export default function AdminPage({ onViewStore }) {
   const [showMaterialModal, setShowMaterialModal] = useState(false);
   const [editingMaterial, setEditingMaterial] = useState(null);
   const [deletingMatId, setDeletingMatId] = useState(null);
+  const [materialCategoryFilter, setMaterialCategoryFilter] = useState('all');
 
   async function loadAll() {
     setLoading(true);
@@ -105,11 +106,11 @@ export default function AdminPage({ onViewStore }) {
     }
   }
 
-  async function handleSaveMaterial(name) {
+  async function handleSaveMaterial(payload) {
     if (editingMaterial) {
-      await api.updateMaterial(editingMaterial.id, name);
+      await api.updateMaterial(editingMaterial.id, payload);
     } else {
-      await api.createMaterial(name);
+      await api.createMaterial(payload);
     }
     await loadAll();
   }
@@ -128,10 +129,13 @@ export default function AdminPage({ onViewStore }) {
   }
 
   // Alta rápida de material desde el modal de producto: crea y devuelve
-  // el material para seleccionarlo al instante.
-  async function handleQuickAddMaterial(name) {
-    const created = await api.createMaterial(name);
-    setMaterials((prev) => [...prev, created].sort((a, b) => a.name.localeCompare(b.name)));
+  // el material para seleccionarlo al instante (requiere categoría).
+  async function handleQuickAddMaterial(payload) {
+    const created = await api.createMaterial(payload);
+    setMaterials((prev) => [...prev, created].sort((a, b) => {
+      const c = (a.category_name || '').localeCompare(b.category_name || '');
+      return c !== 0 ? c : a.name.localeCompare(b.name);
+    }));
     return created;
   }
 
@@ -317,14 +321,6 @@ export default function AdminPage({ onViewStore }) {
                 <span className="dashboard-card-desc">{item.desc}</span>
               </button>
             ))}
-            <button
-              className="dashboard-card"
-              onClick={() => { setEditingProduct(null); setShowProductModal(true); }}
-            >
-              <span className="dashboard-card-icon"><PlusIcon className="dash-icon" /></span>
-              <span className="dashboard-card-title">Nuevo producto</span>
-              <span className="dashboard-card-desc">Cargar un producto desde cero</span>
-            </button>
           </div>
         </div>
       )}
@@ -568,13 +564,30 @@ export default function AdminPage({ onViewStore }) {
 
       {activeSection === 'materiales' && (
       <div className="admin-section">
-        <h3>Materiales ({materials.length})</h3>
-        <button
-          className="btn solid"
-          onClick={() => { setEditingMaterial(null); setShowMaterialModal(true); }}
-        >
-          + Nuevo material
-        </button>
+        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+          <div>
+            <h3 style={{ marginBottom: 4 }}>Materiales por categoría ({materials.length})</h3>
+            <div style={{ fontSize: 13, color: 'var(--muted)' }}>
+              Cada categoría tiene sus propios materiales. Al cargar un producto, solo verás los materiales de su categoría.
+            </div>
+          </div>
+          <button
+            className="btn solid"
+            onClick={() => { setEditingMaterial(null); setShowMaterialModal(true); }}
+          >
+            + Nuevo material
+          </button>
+        </div>
+
+        <div style={{ marginTop: 14, marginBottom: 10, maxWidth: 320 }}>
+          <label style={{ marginTop: 0 }}>Filtrar por categoría</label>
+          <select value={materialCategoryFilter} onChange={(e) => setMaterialCategoryFilter(e.target.value)}>
+            <option value="all">Todas las categorías</option>
+            {categories.map((c) => (
+              <option key={c.id} value={c.id}>{c.name}</option>
+            ))}
+          </select>
+        </div>
 
         {loading ? (
           <div className="empty">Cargando materiales...</div>
@@ -585,42 +598,79 @@ export default function AdminPage({ onViewStore }) {
               Reintentar
             </button>
           </div>
-        ) : materials.length === 0 ? (
-          <div className="empty">Todavía no hay materiales. Si ves este mensaje, ejecutá la migración de materiales en la base de datos.</div>
+        ) : categories.length === 0 ? (
+          <div className="empty">Primero creá una categoría para poder asignarle materiales.</div>
         ) : (
-          <div className="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Material</th><th></th>
-                </tr>
-              </thead>
-              <tbody>
-                {materials.map((m) => (
-                  <tr key={m.id}>
-                    <td>
-                      <MaterialIcon className="table-glyph" />
-                      {m.name}
-                    </td>
-                    <td>
+          <div style={{ display: 'grid', gap: 12 }}>
+            {categories
+              .filter((c) => materialCategoryFilter === 'all' || String(c.id) === String(materialCategoryFilter))
+              .map((c) => {
+                const mats = materials.filter((m) => Number(m.category_id) === Number(c.id));
+                return (
+                  <div key={c.id} style={{ border: '1px solid var(--line)', borderRadius: 14, background: '#fff', overflow: 'hidden' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, alignItems: 'center', padding: '14px 16px', borderBottom: '1px solid var(--line)', background: 'var(--bg, #faf7f2)' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 600 }}>
+                        <CategoryIcon name={c.name} className="table-glyph" />
+                        <span>{c.name}</span>
+                        <span style={{ fontSize: 12, color: 'var(--muted)', fontWeight: 500 }}>({mats.length})</span>
+                      </div>
                       <button
                         className="btn small"
-                        onClick={() => { setEditingMaterial(m); setShowMaterialModal(true); }}
+                        onClick={() => { setEditingMaterial({ category_id: c.id, category_name: c.name }); setShowMaterialModal(true); }}
                       >
-                        Editar
-                      </button>{' '}
-                      <button
-                        className="btn small danger"
-                        disabled={deletingMatId === m.id}
-                        onClick={() => handleDeleteMaterial(m.id)}
-                      >
-                        {deletingMatId === m.id ? 'Eliminando...' : 'Eliminar'}
+                        + Material
                       </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                    </div>
+                    {mats.length === 0 ? (
+                      <div style={{ padding: '14px 16px', fontSize: 13, color: 'var(--muted)' }}>
+                        Sin materiales para esta categoría.
+                      </div>
+                    ) : (
+                      <div style={{ padding: '6px 10px' }}>
+                        {mats.map((m) => (
+                          <div key={m.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 10, alignItems: 'center', padding: '10px 8px', borderBottom: '1px solid #f0ece6' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+                              <span style={{ color: 'var(--muted)', width: 14, textAlign: 'center' }}>└</span>
+                              <MaterialIcon className="table-glyph" />
+                              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{m.name}</span>
+                            </div>
+                            <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
+                              <button className="btn small" onClick={() => { setEditingMaterial(m); setShowMaterialModal(true); }}>Editar</button>
+                              <button className="btn small danger" disabled={deletingMatId === m.id} onClick={() => handleDeleteMaterial(m.id)}>
+                                {deletingMatId === m.id ? 'Eliminando...' : 'Eliminar'}
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            {materials.some((m) => m.category_id == null) && (materialCategoryFilter === 'all') && (
+              <div style={{ border: '1px dashed var(--line)', borderRadius: 14, background: '#fff', overflow: 'hidden' }}>
+                <div style={{ padding: '14px 16px', borderBottom: '1px solid var(--line)', background: '#fffaf5', fontWeight: 600 }}>
+                  Sin categoría (migrar)
+                </div>
+                <div style={{ padding: '6px 10px' }}>
+                  {materials.filter((m) => m.category_id == null).map((m) => (
+                    <div key={m.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 10, alignItems: 'center', padding: '10px 8px', borderBottom: '1px solid #f0ece6' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <span style={{ color: 'var(--muted)', width: 14, textAlign: 'center' }}>└</span>
+                        <MaterialIcon className="table-glyph" />
+                        <span>{m.name}</span>
+                      </div>
+                      <div style={{ display: 'flex', gap: 6 }}>
+                        <button className="btn small" onClick={() => { setEditingMaterial(m); setShowMaterialModal(true); }}>Asignar categoría</button>
+                        <button className="btn small danger" disabled={deletingMatId === m.id} onClick={() => handleDeleteMaterial(m.id)}>
+                          {deletingMatId === m.id ? 'Eliminando...' : 'Eliminar'}
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         )}
       </div>
@@ -628,12 +678,15 @@ export default function AdminPage({ onViewStore }) {
 
       {showMaterialModal && (
         <CategoryModal
-          category={editingMaterial}
+          category={editingMaterial?.id ? editingMaterial : null}
           onClose={() => setShowMaterialModal(false)}
           onSave={handleSaveMaterial}
           createTitle="Nuevo material"
           editTitle="Editar material"
           placeholder="Ej: Calabaza"
+          categories={categories}
+          categoryLabel="Categoría (el material pertenecerá a esta categoría)"
+          defaultCategoryId={editingMaterial?.category_id || (materialCategoryFilter !== 'all' ? materialCategoryFilter : '')}
         />
       )}
 

@@ -15,14 +15,33 @@ export default function ProductModal({ categories, materials = [], product, onCl
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
+  const selectedCategoryId = Number(categoryId);
+  const availableMaterials = localMaterials.filter((m) => {
+    // Mantener visible el material ya seleccionado (evita ocultarlo en datos viejos/inconsistentes).
+    if (String(m.id) === String(materialId)) return true;
+    // Compatibilidad: si el material no tiene category_id (schema viejo), mostrarlo.
+    if (m.category_id == null) return true;
+    return Number(m.category_id) === selectedCategoryId;
+  });
+
+  function handleCategoryChange(nextId) {
+    setCategoryId(nextId);
+    const nextNum = Number(nextId);
+    const stillValid = localMaterials.some(
+      (m) => String(m.id) === String(materialId) && (m.category_id == null || Number(m.category_id) === nextNum)
+    );
+    if (!stillValid) setMaterialId('');
+  }
+
   async function handleQuickAddMaterial() {
     const trimmed = newMaterial.trim();
     if (!trimmed) return setError('Escribí el nombre del material.');
+    if (!categoryId) return setError('Seleccioná primero una categoría.');
     if (!onAddMaterial) return setError('No se puede agregar el material ahora.');
     setAddingMaterial(true);
     setError('');
     try {
-      const created = await onAddMaterial(trimmed);
+      const created = await onAddMaterial({ name: trimmed, categoryId: Number(categoryId) });
       setLocalMaterials((prev) =>
         [...prev, created].sort((a, b) => a.name.localeCompare(b.name))
       );
@@ -106,7 +125,7 @@ export default function ProductModal({ categories, materials = [], product, onCl
           </div>
         </div>
         <label>Categoría</label>
-        <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
+        <select value={categoryId} onChange={(e) => handleCategoryChange(e.target.value)}>
           {categories.map((c) => (
             <option key={c.id} value={c.id}>{c.name}</option>
           ))}
@@ -115,7 +134,7 @@ export default function ProductModal({ categories, materials = [], product, onCl
         <label>Material (opcional)</label>
         <select value={materialId} onChange={(e) => setMaterialId(e.target.value)}>
           <option value="">Sin especificar</option>
-          {localMaterials.map((m) => (
+          {availableMaterials.map((m) => (
             <option key={m.id} value={m.id}>{m.name}</option>
           ))}
         </select>
@@ -124,7 +143,7 @@ export default function ProductModal({ categories, materials = [], product, onCl
             <input
               value={newMaterial}
               onChange={(e) => setNewMaterial(e.target.value)}
-              placeholder="Nuevo material: Ej: Calabaza"
+              placeholder="Nuevo material para esta categoría"
               aria-label="Nuevo material"
             />
             <button

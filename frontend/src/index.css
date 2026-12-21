@@ -133,7 +133,7 @@ header:not(.site-header) h1 span{color:var(--gold);}
 
 .site-nav{
   display:flex;gap:34px;justify-content:center;align-items:center;
-  padding:0 0 16px;background:transparent;border:none;
+  padding:0;background:transparent;border:none;
 }
 .site-nav.center-row{padding:2px 0 0;}
 .nav-link{
@@ -910,9 +910,9 @@ th{color:var(--muted);font-weight:600;font-size:11px;text-transform:uppercase;le
   .hero-eyebrow::before{display:none;}
   .hero-meta{justify-content:center;}
   .card-actions{opacity:1;transform:none;}
-  .site-header-inner{grid-template-columns:auto 1fr auto;padding:14px 18px;}
+  .site-header-inner{padding:14px 18px;}
   .brand-logo{height:42px;}
-  .site-nav{gap:22px;padding-bottom:12px;overflow-x:auto;justify-content:flex-start;padding-left:18px;padding-right:18px;}
+  .site-nav{gap:22px;overflow-x:auto;justify-content:center;padding:0;}
   /* Catálogo en tablet: tipografías de tarjeta un punto más contenidas */
   .card{padding:8px 8px 12px;border-radius:18px;}
   .card-media{border-radius:11px;}
@@ -1012,10 +1012,10 @@ th{color:var(--muted);font-weight:600;font-size:11px;text-transform:uppercase;le
   }
   .newsletter-btn svg{width:14px;height:14px;}
   .site-nav{display:none;}
-  .site-nav.mobile-open{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 24px;}
+  .site-nav.mobile-open{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:6px 24px;padding:10px 0 2px;order:3;width:100%;}
   .mobile-nav-row{display:flex!important;}
   /* Header legible: nada mini, todo proporcionado */
-  .site-header-inner{grid-template-columns:auto minmax(0,1fr) auto;padding:14px 16px;gap:10px;}
+  .site-header-inner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:14px 16px;gap:10px;}
   .site-header-right{gap:6px;}
   .site-header-left{gap:2px;}
   .brand-logo{height:36px;}
