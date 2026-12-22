@@ -1,7 +1,12 @@
 import heroPoster from '../assets/hero.jpg';
-import heroVideo from '../assets/hero-mate.mp4';
+import heroVideo from '../assets/hero-nuevo.mp4';
 
 export default function Hero({ onVerProductos, onVerNovedades }) {
+  const reiniciar = (e) => {
+    e.currentTarget.currentTime = 0;
+    e.currentTarget.play().catch(() => {});
+  };
+
   return (
     <section className="hero">
       <div className="hero-text">
@@ -32,6 +37,7 @@ export default function Hero({ onVerProductos, onVerNovedades }) {
             autoPlay
             muted
             loop
+            onEnded={reiniciar}
             playsInline
             preload="metadata"
             aria-hidden="true"
@@ -44,6 +50,7 @@ export default function Hero({ onVerProductos, onVerNovedades }) {
             autoPlay
             muted
             loop
+            onEnded={reiniciar}
             playsInline
             preload="metadata"
             aria-label="Mate con agua caliente, ritual de cebar"
