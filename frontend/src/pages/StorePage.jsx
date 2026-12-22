@@ -223,6 +223,9 @@ export default function StorePage({ onContact, homeSignal }) {
   }
 
   function renderFilters() {
+    // Con la tienda vacía no hay nada que buscar ni filtrar (el admin sí ve
+    // las categorías, para poder crear una nueva).
+    if (!loading && !error && products.length === 0 && !isAdmin) return null;
     const hasActiveFilters = active !== 'Todas' || activeMaterial !== 'Todos' || productSearch;
     return (
       <>
@@ -324,7 +327,38 @@ export default function StorePage({ onContact, homeSignal }) {
         </div>
       );
     }
+    // Tienda vacía: todavía no se cargó ningún producto.
+    if (products.length === 0) {
+      return (
+        <div className="empty">
+          <span className="empty-eyebrow">Catálogo</span>
+          <div className="empty-icon" aria-hidden="true">✦</div>
+          <h3 className="empty-title">Sin productos para mostrar</h3>
+          <div className="empty-divider" />
+          <p className="empty-text">
+            {isAdmin
+              ? 'Todavía no cargaste productos. Agregalos desde el panel de administración y van a aparecer acá.'
+              : 'Estamos preparando el catálogo. Volvé pronto para ver mates, bombillas, termos y yerbas.'}
+          </p>
+        </div>
+      );
+    }
     if (visible.length === 0) {
+      // Categoría sin productos (sin búsqueda ni material elegidos).
+      if (!onlyNew && active !== 'Todas' && activeMaterial === 'Todos' && !productSearch.trim()) {
+        return (
+          <div className="empty">
+            <span className="empty-eyebrow">{active}</span>
+            <div className="empty-icon" aria-hidden="true">✦</div>
+            <h3 className="empty-title">Todavía no hay productos en {active}</h3>
+            <div className="empty-divider" />
+            <p className="empty-text">Pronto vamos a sumar productos en esta categoría. Mientras tanto, mirá el resto del catálogo.</p>
+            <button className="btn" onClick={clearFilters}>
+              Ver todo el catálogo
+            </button>
+          </div>
+        );
+      }
       if (onlyNew) {
         return (
           <div className="empty">
@@ -529,9 +563,11 @@ export default function StorePage({ onContact, homeSignal }) {
 
               {renderFilters()}
 
-              <div className="catalog-bar">
-                <button className="link-arrow" onClick={openCatalog}>Ver todos →</button>
-              </div>
+              {(loading || error || products.length > 0) && (
+                <div className="catalog-bar">
+                  <button className="link-arrow" onClick={openCatalog}>Ver todos →</button>
+                </div>
+              )}
 
               {renderResults()}
             </div>
