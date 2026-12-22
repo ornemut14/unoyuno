@@ -11,6 +11,7 @@ import GuiaCurado from '../components/GuiaCurado';
 import { useAuth } from '../context/AuthContext';
 import CartIcon from '../icons/cart.svg?react';
 import LeafSprig from '../components/BotanicalSprig';
+import { MateIcon } from '../components/CategoryIcon';
 
 function slugify(text) {
   return String(text || '')
@@ -309,7 +310,7 @@ export default function StorePage({ onContact, homeSignal }) {
   function renderResults() {
     if (loading) return (
       <div className="empty">
-        <div className="empty-icon" aria-hidden="true">✦</div>
+        <div className="empty-icon" aria-hidden="true"><MateIcon /></div>
         <p className="empty-text">Cargando productos…</p>
       </div>
     );
@@ -332,7 +333,7 @@ export default function StorePage({ onContact, homeSignal }) {
       return (
         <div className="empty">
           <span className="empty-eyebrow">Catálogo</span>
-          <div className="empty-icon" aria-hidden="true">✦</div>
+          <div className="empty-icon" aria-hidden="true"><MateIcon /></div>
           <h3 className="empty-title">Sin productos para mostrar</h3>
           <div className="empty-divider" />
           <p className="empty-text">
@@ -349,7 +350,7 @@ export default function StorePage({ onContact, homeSignal }) {
         return (
           <div className="empty">
             <span className="empty-eyebrow">{active}</span>
-            <div className="empty-icon" aria-hidden="true">✦</div>
+            <div className="empty-icon" aria-hidden="true"><MateIcon /></div>
             <h3 className="empty-title">Todavía no hay productos en {active}</h3>
             <div className="empty-divider" />
             <p className="empty-text">Pronto vamos a sumar productos en esta categoría. Mientras tanto, mirá el resto del catálogo.</p>
@@ -363,7 +364,7 @@ export default function StorePage({ onContact, homeSignal }) {
         return (
           <div className="empty">
             <span className="empty-eyebrow">Novedades</span>
-            <div className="empty-icon" aria-hidden="true">✦</div>
+            <div className="empty-icon" aria-hidden="true"><MateIcon /></div>
             <h3 className="empty-title">Todavía no hay novedades</h3>
             <div className="empty-divider" />
             <p className="empty-text">Cuando sumemos productos nuevos los vas a encontrar acá.</p>
@@ -376,7 +377,7 @@ export default function StorePage({ onContact, homeSignal }) {
       return (
         <div className="empty">
           <span className="empty-eyebrow">Sin resultados</span>
-          <div className="empty-icon" aria-hidden="true">✦</div>
+          <div className="empty-icon" aria-hidden="true"><MateIcon /></div>
           <h3 className="empty-title">No hay productos con esos filtros</h3>
           <div className="empty-divider" />
           <p className="empty-text">Probá con otra búsqueda o limpiá los filtros para ver todo el catálogo.</p>

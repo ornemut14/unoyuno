@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useCart } from '../context/CartContext';
+import { MateIcon } from './CategoryIcon';
 
 export default function ProductDetail({ product, loading, notFound, onBack }) {
   const { add, items } = useCart();
@@ -30,7 +31,7 @@ export default function ProductDetail({ product, loading, notFound, onBack }) {
     return (
       <main id="product-detail-top" className="detail-main" tabIndex={-1}>
         <div className="empty">
-          <div className="empty-icon" aria-hidden="true">✦</div>
+          <div className="empty-icon" aria-hidden="true"><MateIcon /></div>
           <p className="empty-text">Cargando producto…</p>
         </div>
       </main>
