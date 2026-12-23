@@ -6,8 +6,9 @@
     "dev": "vercel dev",
     "dev:vite": "vite",
     "dev:local": "node scripts/dev-local.mjs",
-    "build": "vite build",
-    "preview": "vite preview"
+    "build": "node scripts/migrate.mjs && vite build",
+    "preview": "vite preview",
+    "db:migrate": "node scripts/migrate.mjs"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

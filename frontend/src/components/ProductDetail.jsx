@@ -11,13 +11,13 @@ export default function ProductDetail({ product, loading, notFound, onBack }) {
   const [added, setAdded] = useState(false);
   const [shareMsg, setShareMsg] = useState('');
 
-  // Estructura lista para múltiples imágenes: hoy el backend tiene una sola
-  // (image_url), pero esta galería permite agregar más sin tocar la base.
+  // Galería/carrousel: soporta múltiples imágenes por producto.
   const images = useMemo(() => {
     if (!product) return [];
-    const list = [];
-    if (product.image_url) list.push(product.image_url);
-    return list;
+    const list = Array.isArray(product.images) ? product.images.filter(Boolean) : [];
+    if (list.length > 0) return list;
+    if (product.image_url) return [product.image_url];
+    return [];
   }, [product]);
 
   useEffect(() => {
@@ -130,10 +130,33 @@ export default function ProductDetail({ product, loading, notFound, onBack }) {
       <div className="detail-layout">
         <div className="detail-gallery">
           <div className="detail-main-image" onClick={() => images.length > 0 && setShowLightbox(true)}>
+            {images.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  className="detail-nav prev"
+                  aria-label="Imagen anterior"
+                  onClick={(e) => { e.stopPropagation(); setActiveImg((i) => (i - 1 + images.length) % images.length); }}
+                >
+                  ‹
+                </button>
+                <button
+                  type="button"
+                  className="detail-nav next"
+                  aria-label="Imagen siguiente"
+                  onClick={(e) => { e.stopPropagation(); setActiveImg((i) => (i + 1) % images.length); }}
+                >
+                  ›
+                </button>
+              </>
+            )}
             {currentImg ? (
               <img src={currentImg} alt={product.name} />
             ) : (
               <span className="icon detail-fallback">{product.icon || '🧉'}</span>
+            )}
+            {images.length > 1 && (
+              <div className="detail-counter">{activeImg + 1} / {images.length}</div>
             )}
           </div>
           {images.length > 1 && (
@@ -159,7 +182,7 @@ export default function ProductDetail({ product, loading, notFound, onBack }) {
           <h2 className="detail-title">{product.name}</h2>
           <div className="detail-price">${Number(product.price).toLocaleString('es-AR')}</div>
           <p className="detail-desc">
-            Pieza de la colección unoyuno — elegida por su calidad artesanal y pensada para acompañarte mate tras mate.
+            {product.description || 'Pieza de la colección unoyuno — elegida por su calidad artesanal y pensada para acompañarte mate tras mate.'}
           </p>
 
           <div className={`stock-note ${stockClass}`} style={{ marginTop: 6 }}>

@@ -62,6 +62,7 @@ export default function ProductCard({ product, onAdd, onSelect }) {
           {product.material_name ? ` · ${product.material_name}` : ''}
         </div>
         <h3>{product.name}</h3>
+        {product.description && <p className="card-desc">{product.description}</p>}
         <div className="card-meta">
           <div className="price">${Number(product.price).toLocaleString('es-AR')}</div>
           <div className={`stock-note${outOfStock ? ' low' : ''}`}>

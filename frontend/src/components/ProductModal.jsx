@@ -1,8 +1,11 @@
 import { useState } from 'react';
 import { uploadImageToCloudinary } from '../api/cloudinary';
 
+const MAX_IMAGES = 4;
+
 export default function ProductModal({ categories, materials = [], product, onClose, onSave, onAddMaterial }) {
   const [name, setName] = useState(product?.name || '');
+  const [description, setDescription] = useState(product?.description || '');
   const [price, setPrice] = useState(product?.price || '');
   const [stock, setStock] = useState(product?.stock ?? '');
   const [categoryId, setCategoryId] = useState(product?.category_id || categories[0]?.id || '');
@@ -10,7 +13,10 @@ export default function ProductModal({ categories, materials = [], product, onCl
   const [localMaterials, setLocalMaterials] = useState(materials);
   const [newMaterial, setNewMaterial] = useState('');
   const [addingMaterial, setAddingMaterial] = useState(false);
-  const [imageUrl, setImageUrl] = useState(product?.image_url || '');
+  const initialImages = Array.isArray(product?.images) && product.images.length
+    ? product.images.filter(Boolean)
+    : (product?.image_url ? [product.image_url] : []);
+  const [images, setImages] = useState(initialImages.slice(0, MAX_IMAGES));
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -55,18 +61,52 @@ export default function ProductModal({ categories, materials = [], product, onCl
   }
 
   async function handleFileChange(e) {
-    const file = e.target.files?.[0];
-    if (!file) return;
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
+
+    const remaining = MAX_IMAGES - images.length;
+    if (remaining <= 0) {
+      setError(`Podés subir hasta ${MAX_IMAGES} fotos por producto.`);
+      e.target.value = '';
+      return;
+    }
+
+    const toUpload = files.slice(0, remaining);
+    if (files.length > remaining) {
+      setError(`Solo se subirán ${remaining} foto(s) más (máximo ${MAX_IMAGES}).`);
+    } else {
+      setError('');
+    }
+
     setUploading(true);
-    setError('');
     try {
-      const url = await uploadImageToCloudinary(file);
-      setImageUrl(url);
+      const uploaded = [];
+      for (const file of toUpload) {
+        const url = await uploadImageToCloudinary(file);
+        uploaded.push(url);
+      }
+      setImages((prev) => [...prev, ...uploaded].filter(Boolean).slice(0, MAX_IMAGES));
     } catch (err) {
       setError(err.message);
     } finally {
       setUploading(false);
+      e.target.value = '';
     }
+  }
+
+  function removeImage(index) {
+    setImages((prev) => prev.filter((_, i) => i !== index));
+  }
+
+  function moveImage(index, dir) {
+    setImages((prev) => {
+      const next = [...prev];
+      const target = index + dir;
+      if (target < 0 || target >= next.length) return prev;
+      const [item] = next.splice(index, 1);
+      next.splice(target, 0, item);
+      return next;
+    });
   }
 
   async function handleSave() {
@@ -93,12 +133,14 @@ export default function ProductModal({ categories, materials = [], product, onCl
     try {
       await onSave({
         name: trimmedName,
+        description: description.trim(),
         price: priceNum,
         stock: stockNum,
         categoryId: Number(categoryId),
         materialId: materialId ? Number(materialId) : null,
         icon: '🧉',
-        imageUrl: imageUrl || null,
+        images,
+        imageUrl: images[0] || null,
       });
       onClose();
     } catch (err) {
@@ -114,6 +156,14 @@ export default function ProductModal({ categories, materials = [], product, onCl
         <h2>{product ? 'Editar producto' : 'Nuevo producto'}</h2>
         <label>Nombre del producto</label>
         <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Ej: Mate de calabaza con virola de alpaca" />
+        <label>Descripción</label>
+        <textarea
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          placeholder="Ej: Mate de calabaza forrado en cuero, virola de alpaca y base reforzada."
+          rows={3}
+          style={{ resize: 'vertical', minHeight: 72 }}
+        />
         <div className="form-grid">
           <div>
             <label>Precio</label>
@@ -157,15 +207,30 @@ export default function ProductModal({ categories, materials = [], product, onCl
           </div>
         )}
 
-        <label>Foto del producto</label>
-        <input type="file" accept="image/*" onChange={handleFileChange} />
+        <label>Fotos del producto (máx. {MAX_IMAGES})</label>
+        <input type="file" accept="image/*" multiple onChange={handleFileChange} />
+        <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 6 }}>
+          Podés subir hasta {MAX_IMAGES} fotos. La primera será la portada.
+        </div>
         {uploading && <div style={{ fontSize: 13, color: 'var(--muted)', marginTop: 6 }}>Subiendo imagen...</div>}
-        {imageUrl && !uploading && (
-          <img
-            src={imageUrl}
-            alt="Vista previa"
-            style={{ marginTop: 10, width: '100%', maxHeight: 160, objectFit: 'cover', borderRadius: 4 }}
-          />
+        {images.length > 0 && (
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10, marginTop: 10 }}>
+            {images.map((url, index) => (
+              <div key={`${url}-${index}`} style={{ border: '1px solid var(--line)', borderRadius: 6, padding: 6, background: '#fff' }}>
+                <img
+                  src={url}
+                  alt={`Foto ${index + 1}`}
+                  style={{ width: '100%', height: 110, objectFit: 'cover', borderRadius: 4, display: 'block' }}
+                />
+                <div style={{ display: 'flex', gap: 6, marginTop: 6, flexWrap: 'wrap' }}>
+                  <button type="button" className="btn small" onClick={() => moveImage(index, -1)} disabled={index === 0 || uploading || saving}>←</button>
+                  <button type="button" className="btn small" onClick={() => moveImage(index, 1)} disabled={index === images.length - 1 || uploading || saving}>→</button>
+                  <button type="button" className="btn small danger" onClick={() => removeImage(index)} disabled={uploading || saving}>Quitar</button>
+                </div>
+                {index === 0 && <div style={{ fontSize: 11, color: 'var(--muted)', marginTop: 4 }}>Portada</div>}
+              </div>
+            ))}
+          </div>
         )}
 
         {error && <div className="error-text">{error}</div>}
