@@ -152,8 +152,9 @@ export default function ProductModal({ categories, materials = [], product, onCl
 
   return (
     <div className="modal-overlay" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="modal" style={{ width: 420 }}>
+      <div className="modal modal--product">
         <h2>{product ? 'Editar producto' : 'Nuevo producto'}</h2>
+        <div className="modal-body">
         <label>Nombre del producto</label>
         <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Ej: Mate de calabaza con virola de alpaca" />
         <label>Descripción</label>
@@ -214,7 +215,7 @@ export default function ProductModal({ categories, materials = [], product, onCl
         </div>
         {uploading && <div style={{ fontSize: 13, color: 'var(--muted)', marginTop: 6 }}>Subiendo imagen...</div>}
         {images.length > 0 && (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10, marginTop: 10 }}>
+          <div className="product-photos-grid">
             {images.map((url, index) => (
               <div key={`${url}-${index}`} style={{ border: '1px solid var(--line)', borderRadius: 6, padding: 6, background: '#fff' }}>
                 <img
@@ -234,6 +235,7 @@ export default function ProductModal({ categories, materials = [], product, onCl
         )}
 
         {error && <div className="error-text">{error}</div>}
+        </div>
         <div className="modal-actions">
           <button className="btn" disabled={saving} onClick={onClose}>Cancelar</button>
           <button className="btn gold" disabled={uploading || saving} onClick={handleSave}>
